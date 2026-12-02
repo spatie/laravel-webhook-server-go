@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Send webhooks in Laravel Go apps"
+githubUrl: https://github.com/spatie/laravel-webhook-server-go
 branch: main
 ---
