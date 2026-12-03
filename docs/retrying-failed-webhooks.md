@@ -14,13 +14,15 @@ Set `cfg.Tries` and `cfg.Timeout` globally, or change `o.Tries` and `o.Timeout` 
 The default policy retries every unsuccessful HTTP status. Limit retries, honor the receiver's minimum delay, and add full jitter with:
 
 ```go
-id, err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Payload(map[string]string{"key": "value"}).Secret("your-shared-secret").
-    Configure(func(o *webhookserver.Options) {
-        o.RetryableStatuses = []int{408, 425, 429, 500, 502, 503, 504}
-        o.RespectRetryAfter = true
-        o.Jitter = true
-    }).Dispatch(ctx)
+func sendWithRetryPolicy(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]string{"key": "value"}).Secret("your-shared-secret").
+        Configure(func(o *webhookserver.Options) {
+            o.RetryableStatuses = []int{408, 425, 429, 500, 502, 503, 504}
+            o.RespectRetryAfter = true
+            o.Jitter = true
+        }).Dispatch(ctx)
+}
 ```
 
 - A nil `RetryableStatuses` retries all unsuccessful statuses.

@@ -19,13 +19,15 @@ call.Configure(func(o *webhookserver.Options) {
 Mutual TLS authenticates both parties. Your application verifies the endpoint's server certificate, and the endpoint verifies your application's client certificate.
 
 ```go
-err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Payload(map[string]string{"event": "order.created"}).Secret("your-shared-secret").
-    Configure(func(o *webhookserver.Options) {
-        o.Transport.Certificate = "certificates/client.pem"
-        o.Transport.PrivateKey = "certificates/client-key.pem"
-        o.Transport.CAFile = "certificates/ca.pem"
-    }).DispatchSync(ctx)
+func sendWithMutualTLS(ctx context.Context) error {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]string{"event": "order.created"}).Secret("your-shared-secret").
+        Configure(func(o *webhookserver.Options) {
+            o.Transport.Certificate = "certificates/client.pem"
+            o.Transport.PrivateKey = "certificates/client-key.pem"
+            o.Transport.CAFile = "certificates/ca.pem"
+        }).DispatchSync(ctx)
+}
 ```
 
 Files must be readable by the worker. Certificate and key files use Go's `tls.LoadX509KeyPair` PEM format. Encrypted key passphrases are not queued. Decrypt keys in application code and inject an in-memory `tls.Certificate` through `Config.Client` when needed. Never put private key bytes or passphrases in queue data.

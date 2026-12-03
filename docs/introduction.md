@@ -6,11 +6,13 @@ weight: 1
 This package sends webhooks from your Laravel Go application. It signs requests, retries failed deliveries through Laravel's queue, and fires events so you can track each attempt.
 
 ```go
-id, err := webhookserver.From(ctx).
-    Call("https://other-app.com/webhooks").
-    Payload(map[string]any{"event": "order.created", "order_id": 123}).
-    Secret("your-shared-secret").
-    Dispatch(ctx)
+func sendWebhook(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).
+        Call("https://other-app.com/webhooks").
+        Payload(map[string]any{"event": "order.created", "order_id": 123}).
+        Secret("your-shared-secret").
+        Dispatch(ctx)
+}
 ```
 
 The receiving application gets a JSON POST request, a `Signature` header containing an HMAC-SHA256 signature, and a stable `Webhook-Id` header. Only a final `2xx` response succeeds. Failed deliveries are retried twice by default, after 10 and 100 seconds.

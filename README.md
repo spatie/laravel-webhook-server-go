@@ -40,14 +40,16 @@ func Options() laravel.Options {
 ## Usage
 
 ```go
-id, err := webhookserver.From(r).
-    Call("https://other-app.com/webhooks").
-    Payload(map[string]any{"event": "order.created", "order_id": 123}).
-    Secret("your-shared-secret").
-    Dispatch(r)
+func sendWebhook(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).
+        Call("https://other-app.com/webhooks").
+        Payload(map[string]any{"event": "order.created", "order_id": 123}).
+        Secret("your-shared-secret").
+        Dispatch(ctx)
+}
 ```
 
-`r` is the handler's `*web.Request`. From a job or listener, pass its `context.Context`. Handle `err` and use `id` to identify the queue job. `call.ID()` is the stable webhook delivery ID sent to the receiver.
+In a handler, pass its `*web.Request` as the context. From a job or listener, pass its `context.Context`. The function returns the queue job ID and any dispatch error to its caller. `call.ID()` is the stable webhook delivery ID sent to the receiver.
 
 Only final `2xx` responses succeed. The default is three attempts, with delayed retries after 10 and 100 seconds. Use a production queue connection and run `laravel queue:work`. `DispatchSync` performs one attempt without waiting or looping.
 

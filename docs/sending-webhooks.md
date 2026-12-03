@@ -6,9 +6,11 @@ weight: 3
 ## Send a JSON payload
 
 ```go
-id, err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Payload(map[string]any{"key": "value"}).
-    Secret("your-shared-secret").Dispatch(ctx)
+func sendWebhook(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]any{"key": "value"}).
+        Secret("your-shared-secret").Dispatch(ctx)
+}
 ```
 
 Import `webhookserver "github.com/spatie/laravel-webhook-server-go"`. In a handler, pass `r` as the context. In a job, listener or command, pass its `ctx`. Always handle the returned error.
@@ -26,10 +28,12 @@ Use `DispatchSync(ctx)` to make the request immediately instead of putting it on
 The default verb is `POST`. Override it with `Configure` and add headers with `Header`:
 
 ```go
-id, err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Payload(map[string]string{"key": "value"}).Secret("your-shared-secret").
-    Configure(func(o *webhookserver.Options) { o.Method = "PUT" }).
-    Header("X-Source", "billing").Dispatch(ctx)
+func sendUpdate(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]string{"key": "value"}).Secret("your-shared-secret").
+        Configure(func(o *webhookserver.Options) { o.Method = "PUT" }).
+        Header("X-Source", "billing").Dispatch(ctx)
+}
 ```
 
 Headers are case-insensitive. `Header` replaces a value while retaining other defaults. Assign `o.Headers` for multiple values or a complete replacement. Laravel HTTP global hooks and default headers apply. Explicit webhook headers override matching global headers. Middleware that changes signed bytes must update the signature.
@@ -37,10 +41,12 @@ Headers are case-insensitive. `Header` replaces a value while retaining other de
 For GET, give explicit `net/url.Values`. Repeated keys and nested bracket keys are supported without guessing how a Go struct should become a query:
 
 ```go
-err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Query(url.Values{"order_id": {"123"}}).
-    Payload(map[string]int{"order_id": 123}).
-    Secret("your-shared-secret").DispatchSync(ctx)
+func sendQuery(ctx context.Context) error {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Query(url.Values{"order_id": {"123"}}).
+        Payload(map[string]int{"order_id": 123}).
+        Secret("your-shared-secret").DispatchSync(ctx)
+}
 ```
 
 GET requests send query parameters and sign the JSON representation of `Payload`, not an empty body. `Query` sets the payload to its values by default, whose JSON values are string arrays. Call `Payload` afterwards when the receiver expects another representation. Raw GET calls are rejected. Existing URL query parameters are retained.
@@ -50,10 +56,12 @@ GET requests send query parameters and sign the JSON representation of `Payload`
 Use `RawBody` instead of `Payload` to send XML, pre-encoded JSON, or arbitrary binary bytes. Set a matching Content-Type:
 
 ```go
-err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    RawBody([]byte("<root>someXMLContent</root>")).
-    Header("Content-Type", "application/xml").
-    Secret("your-shared-secret").DispatchSync(ctx)
+func sendXML(ctx context.Context) error {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        RawBody([]byte("<root>someXMLContent</root>")).
+        Header("Content-Type", "application/xml").
+        Secret("your-shared-secret").DispatchSync(ctx)
+}
 ```
 
 Raw bodies are not JSON-encoded. Result events identify them with `Delivery.Raw`. `Delivery.Payload` contains the original raw bytes or the original JSON snapshot. `Delivery.Body` holds the signed bytes, including custom body encoding.

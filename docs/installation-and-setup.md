@@ -66,10 +66,12 @@ The `sync` connection does not wait or loop through delayed retries. The package
 Choose a queue and connection globally using `cfg.Queue` and `cfg.Connection`, or override them per call:
 
 ```go
-id, err := webhookserver.From(ctx).Call("https://other-app.com/webhooks").
-    Payload(map[string]string{"event": "order.created"}).Secret("your-shared-secret").
-    Configure(func(o *webhookserver.Options) {
-        o.Connection = "redis"
-        o.Queue = "webhooks"
-    }).Dispatch(ctx)
+func queueWebhook(ctx context.Context) (queue.JobID, error) {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]string{"event": "order.created"}).Secret("your-shared-secret").
+        Configure(func(o *webhookserver.Options) {
+            o.Connection = "redis"
+            o.Queue = "webhooks"
+        }).Dispatch(ctx)
+}
 ```
