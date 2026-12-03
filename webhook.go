@@ -107,6 +107,9 @@ func (c *Call) UseJob(name string) *Call {
 }
 
 func (c *Call) Header(name, value string) *Call {
+	if c.delivery.Headers == nil {
+		c.delivery.Headers = make(http.Header)
+	}
 	c.delivery.Headers.Set(name, value)
 	return c
 }

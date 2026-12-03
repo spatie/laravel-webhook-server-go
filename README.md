@@ -19,7 +19,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 
 ```sh
-go get github.com/spatie/laravel-webhook-server-go@v0.1.0
+go get github.com/spatie/laravel-webhook-server-go@v0.1.1
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
@@ -52,6 +52,8 @@ id, err := webhookserver.From(r).
 Only final `2xx` responses succeed. The default is three attempts, with delayed retries after 10 and 100 seconds. Use a production queue connection and run `laravel queue:work`. `DispatchSync` performs one attempt without waiting or looping.
 
 Configure defaults with `New(func(cfg *webhookserver.Config) { cfg.Tries = 5 })`. Use `call.Configure(func(o *webhookserver.Options) { ... })` for per-call policy. Jobs, signing, body encoding, backoff, retry termination and the HTTP client are replaceable. Configured job types are registered with native Laravel workers.
+
+Set `cfg.Headers = nil` to clear default headers, then use `call.Header` to add the headers needed by an individual delivery.
 
 Go uses explicit GET query values and buffered result events. See [differences from PHP](docs/upgrading.md) for JSON, TLS key loading and Horizon details.
 

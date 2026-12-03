@@ -8,7 +8,7 @@ This version requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 Install the module:
 
 ```sh
-go get github.com/spatie/laravel-webhook-server-go@v0.1.0
+go get github.com/spatie/laravel-webhook-server-go@v0.1.1
 ```
 
 Install the package explicitly in `bootstrap/app.go`:

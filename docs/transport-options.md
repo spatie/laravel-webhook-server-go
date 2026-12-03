@@ -36,6 +36,8 @@ HTTPS certificates are verified by default. A verification failure fails the att
 
 ## Laravel HTTP configuration
 
+Set `cfg.Headers = nil` to remove package header defaults. `call.Header(name, value)` initializes the call's headers when necessary, including after a per-call `Configure` callback clears them.
+
 Laravel HTTP fakes, hooks and global headers apply to webhook requests. The package sets the request timeout, disables inner HTTP retries and applies explicit transport options. Do not add retries through hooks if you expect one HTTP request per queue attempt.
 
 Go's default redirects, TLS and proxy behavior replace Guzzle-specific options. There is no cookie jar. The package disables the framework's implicit connection-only timeout in favor of the configured total timeout. Explicit per-call transports close connections rather than retaining a new pool for every delivery.

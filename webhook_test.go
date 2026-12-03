@@ -592,3 +592,13 @@ func TestPreparedSnapshotsDoNotAliasBuilder(t *testing.T) {
 		t.Fatalf("nil retry policy lost in queue encoding: %+v, %v", job, err)
 	}
 }
+
+func TestHeadersCanBeAddedAfterClearingDefaults(t *testing.T) {
+	client := app(t, func(cfg *webhookserver.Config) { cfg.Headers = nil })
+	call := webhookserver.From(client.Context()).Call("https://receiver.test").
+		Header("X-Custom", "value").DoNotSign()
+	delivery := prepare(t, call)
+	if delivery.Headers.Get("X-Custom") != "value" || delivery.Headers.Get("Content-Type") != "" {
+		t.Fatalf("headers = %v", delivery.Headers)
+	}
+}

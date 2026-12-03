@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1 - 2026-12-03
+
+- Allow adding per-call headers after clearing the default headers without a nil-map panic.
+
 ## v0.1.0 - 2026-12-02
 
 Initial Go port of Spatie's Laravel Webhook Server for Laravel Go v0.1.0.
