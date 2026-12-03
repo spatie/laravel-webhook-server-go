@@ -40,13 +40,15 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Check module archive
+        run: go -C scripts/check-module-archive run .
       - name: Require green CI for this exact commit
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           sha=$(git rev-parse HEAD)
-          gh run list --workflow ci.yml --commit "$sha" --branch main --event push --json conclusion,status --jq '.[0] | select(.status == "completed" and .conclusion == "success")' | grep -q success
+          gh run list --workflow ci.yml --commit "$sha" --branch main --json conclusion,status,event --jq 'map(select(.event == "push" or .event == "workflow_dispatch")) | .[0] | select(.status == "completed" and .conclusion == "success")' | grep -q success
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
