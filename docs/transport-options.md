@@ -8,10 +8,14 @@ weight: 6
 Configure `cfg.Transport.Proxy` globally or set `o.Transport.Proxy` for a call. `Transport.Proxies` maps URL schemes to proxy URLs and `NoProxy` lists exact hostnames or dot-prefixed domain suffixes to bypass. Go's environment proxy defaults apply when no explicit proxy is selected.
 
 ```go
-call.Configure(func(o *webhookserver.Options) {
-    o.Transport.Proxy = "http://proxy.server:3128"
-    o.Transport.NoProxy = []string{"internal.example.com", ".example.net"}
-})
+func sendThroughProxy(ctx context.Context) error {
+    return webhookserver.From(ctx).Call("https://other-app.com/webhooks").
+        Payload(map[string]string{"key": "value"}).Secret("your-shared-secret").
+        Configure(func(o *webhookserver.Options) {
+            o.Transport.Proxy = "http://proxy.server:3128"
+            o.Transport.NoProxy = []string{"internal.example.com", ".example.net"}
+        }).DispatchSync(ctx)
+}
 ```
 
 ## Mutual TLS
@@ -38,8 +42,6 @@ HTTPS certificates are verified by default. A verification failure fails the att
 
 ## Laravel HTTP configuration
 
-Set `cfg.Headers = nil` to remove package header defaults. `call.Header(name, value)` initializes the call's headers when necessary, including after a per-call `Configure` callback clears them.
-
 Laravel HTTP fakes, hooks and global headers apply to webhook requests. The package sets the request timeout, disables inner HTTP retries and applies explicit transport options. Do not add retries through hooks if you expect one HTTP request per queue attempt.
 
 Go's default redirects, TLS and proxy behavior replace Guzzle-specific options. There is no cookie jar. The package disables the framework's implicit connection-only timeout in favor of the configured total timeout. Explicit per-call transports close connections rather than retaining a new pool for every delivery.
@@ -47,13 +49,15 @@ Go's default redirects, TLS and proxy behavior replace Guzzle-specific options. 
 Use `Config.Client` to replace the PHP job's `createRequest` and `requestOptions` extension points:
 
 ```go
-webhookserver.New(func(cfg *webhookserver.Config) {
-    cfg.Client = func(ctx context.Context, d webhookserver.Delivery, client *httpclient.Client) (*httpclient.Client, error) {
-        return client.CheckRedirect(func(*http.Request, []*http.Request) error {
-            return http.ErrUseLastResponse
-        }), nil
-    }
-})
+func Webhooks() laravel.Package {
+    return webhookserver.New(func(cfg *webhookserver.Config) {
+        cfg.Client = func(ctx context.Context, d webhookserver.Delivery, client *httpclient.Client) (*httpclient.Client, error) {
+            return client.CheckRedirect(func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            }), nil
+        }
+    })
+}
 ```
 
 Build from the supplied client to preserve the application's HTTP fakes and hooks. For shared connection pools or custom certificate loading, construct a transport once in application configuration and return `client.Transport(transport)`.

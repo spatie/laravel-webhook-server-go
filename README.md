@@ -49,15 +49,11 @@ func sendWebhook(ctx context.Context) (queue.JobID, error) {
 }
 ```
 
-In a handler, pass its `*web.Request` as the context. From a job or listener, pass its `context.Context`. The function returns the queue job ID and any dispatch error to its caller. `call.ID()` is the stable webhook delivery ID sent to the receiver.
+In a handler, pass its request as the context. From a job or listener, pass its `ctx`.
 
 Only final `2xx` responses succeed. The default is three attempts, with delayed retries after 10 and 100 seconds. Use a production queue connection and run `laravel queue:work`. `DispatchSync` performs one attempt without waiting or looping.
 
-Configure defaults with `New(func(cfg *webhookserver.Config) { cfg.Tries = 5 })`. Use `call.Configure(func(o *webhookserver.Options) { ... })` for per-call policy. Jobs, signing, body encoding, backoff, retry termination and the HTTP client are replaceable. Configured job types are registered with native Laravel workers.
-
-Set `cfg.Headers = nil` to clear default headers, then use `call.Header` to add the headers needed by an individual delivery.
-
-Go uses explicit GET query values and buffered result events. See [differences from PHP](docs/upgrading.md) for JSON, TLS key loading and Horizon details.
+Read about [sending webhooks](docs/sending-webhooks.md), [signing requests](docs/signing-requests.md), [retrying failed webhooks](docs/retrying-failed-webhooks.md), [transport options](docs/transport-options.md), [events](docs/events.md) and [testing webhooks](docs/testing-webhooks.md).
 
 See the [documentation](https://spatie.be/docs/laravel-webhook-server-go/v1/introduction).
 

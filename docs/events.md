@@ -24,12 +24,14 @@ Result events embed `Result`, which also exposes:
 Register listeners explicitly:
 
 ```go
-Listeners: []laravel.Listener{
-    laravel.Listen(func(ctx context.Context, e webhookserver.FinalWebhookCallFailedEvent) error {
-        slog.WarnContext(ctx, "Webhook delivery failed", "id", e.Delivery.ID, "attempt", e.Attempt)
-        return nil
-    }),
-},
+func FailureListeners() []laravel.Listener {
+    return []laravel.Listener{
+        laravel.Listen(func(ctx context.Context, e webhookserver.FinalWebhookCallFailedEvent) error {
+            slog.WarnContext(ctx, "Webhook delivery failed", "id", e.Delivery.ID, "attempt", e.Attempt)
+            return nil
+        }),
+    }
+}
 ```
 
 ## Queued listeners
@@ -46,13 +48,16 @@ func (j RecordDelivery) Handle(ctx context.Context) error {
     return nil
 }
 
-// In laravel.Options.Listeners:
-laravel.ListenQueued(func(e webhookserver.WebhookCallSucceededEvent) RecordDelivery {
-    return RecordDelivery{Event: e}
-})
+func DeliveryListeners() []laravel.Listener {
+    return []laravel.Listener{
+        laravel.ListenQueued(func(e webhookserver.WebhookCallSucceededEvent) RecordDelivery {
+            return RecordDelivery{Event: e}
+        }),
+    }
+}
 ```
 
-Jobs and events preserve binary bodies as base64 JSON values. Durations are encoded as integer nanoseconds and nil retry policies retain their meaning. Metadata must be JSON-serializable. Store binary metadata as Go byte slices so JSON encodes it as base64. HTTP header strings must be valid HTTP values.
+Jobs and events preserve binary bodies as base64 JSON values. Metadata must be JSON-serializable.
 
 Encoding is not encryption. Queue messages contain signed bodies, headers, metadata and responses. Check queue size limits and protect access to sensitive data. The signing secret is not part of the prepared delivery.
 
@@ -60,4 +65,4 @@ Encoding is not encryption. Queue messages contain signed bodies, headers, metad
 
 Listen to `WebhookCallFailedEvent` for every failed attempt, or `FinalWebhookCallFailedEvent` to act only when delivery has stopped. Enable `ThrowOnFailure` to mark the native queue job as failed and return its error on final failure.
 
-Laravel event transaction timing applies. Listener errors propagate, and a failing listener may cause native queue error handling rather than the package's response-aware policy. Keep listeners reliable and use queued listeners for slow work.
+Use queued listeners for slow work.

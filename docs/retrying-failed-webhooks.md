@@ -38,12 +38,14 @@ All three settings are opt-in and configurable globally or per call.
 Register a named function taking the attempt number and returning a non-negative `time.Duration`:
 
 ```go
-webhookserver.New(func(cfg *webhookserver.Config) {
-    cfg.Backoffs["custom"] = func(attempt int) time.Duration {
-        return time.Duration(attempt * 17) * time.Second
-    }
-    cfg.Backoff = "custom"
-})
+func Webhooks() laravel.Package {
+    return webhookserver.New(func(cfg *webhookserver.Config) {
+        cfg.Backoffs["custom"] = func(attempt int) time.Duration {
+            return time.Duration(attempt * 17) * time.Second
+        }
+        cfg.Backoff = "custom"
+    })
+}
 ```
 
 Select another registered strategy per call using `o.Backoff`. Register strategies on every worker. Functions do not enter serialized jobs. A missing worker strategy or negative delay fails the job.

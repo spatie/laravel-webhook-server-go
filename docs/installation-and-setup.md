@@ -29,29 +29,7 @@ func Options() laravel.Options {
 }
 ```
 
-Adding the module alone does not activate the package. There is no configuration publishing step or package-tools dependency.
-
-Callbacks run after environment defaults. Each registration creates fresh application-scoped state. Configure replacement signers, serializers, jobs and backoffs on every web and worker process. Do not try to replace the service by registering another value of the same type. Laravel Go v0.1.0 returns the first matching service.
-
-See [Config and Options](https://pkg.go.dev/github.com/spatie/laravel-webhook-server-go#Config) for all settings. The environment defaults are:
-
-| Variable | Default |
-| --- | --- |
-| `WEBHOOK_SERVER_QUEUE` | `default` |
-| `WEBHOOK_SERVER_CONNECTION` | Application default |
-| `WEBHOOK_SERVER_HTTP_VERB` | `POST` |
-| `WEBHOOK_SERVER_TRIES` | `3` |
-| `WEBHOOK_SERVER_TIMEOUT_IN_SECONDS` | `3` |
-| `WEBHOOK_SERVER_SIGNATURE_HEADER` | `Signature` |
-| `WEBHOOK_SERVER_ID_HEADER` | `Webhook-Id`, empty disables it |
-| `WEBHOOK_SERVER_TIMESTAMP_HEADER` | `Timestamp` |
-| `WEBHOOK_SERVER_RESPECT_RETRY_AFTER` | `false` |
-| `WEBHOOK_SERVER_RETRY_WITH_JITTER` | `false` |
-| `WEBHOOK_SERVER_THROW_EXCEPTION_ON_FAILURE` | `false` |
-| `WEBHOOK_SERVER_VERIFY_SSL` | `true` |
-| `WEBHOOK_SERVER_PROXY` | Unset |
-
-Invalid typed environment values stop application startup. Other defaults include JSON Content-Type, the default HMAC signer, exponential backoff, all unsuccessful statuses retryable, no timestamp, no tags and certificate verification enabled.
+There is no configuration publishing step. The callback controls the queue, HTTP defaults, signing, delivery ID header, retry policy and TLS verification. Callbacks override environment defaults. See [the complete configuration](https://pkg.go.dev/github.com/spatie/laravel-webhook-server-go#Config).
 
 ## Configure a queue worker
 

@@ -15,13 +15,13 @@ func sendWebhook(ctx context.Context) (queue.JobID, error) {
 
 Import `webhookserver "github.com/spatie/laravel-webhook-server-go"`. In a handler, pass `r` as the context. In a job, listener or command, pass its `ctx`. Always handle the returned error.
 
-The payload is encoded once before dispatch using deterministic `encoding/json/v2`. The package signs and sends those exact bytes on every attempt. Invalid JSON payloads return an error at dispatch, including when signing is disabled. A custom serializer can replace body encoding independently of the JSON snapshot retained for listeners.
+The payload is JSON-encoded once before dispatch. The package signs and sends those exact bytes on every attempt. Invalid JSON payloads return an error at dispatch, including when signing is disabled.
 
 ## Send synchronously or conditionally
 
 Use `DispatchSync(ctx)` to make the request immediately instead of putting it on the queue. Synchronous calls do not wait or loop through retries.
 
-`DispatchIf(ctx, condition)`, `DispatchUnless(ctx, condition)`, `DispatchSyncIf(ctx, condition)` and `DispatchSyncUnless(ctx, condition)` conditionally send a webhook. A skipped call is not validated or prepared. Queued variants return an empty job ID when skipped.
+The methods `DispatchIf(ctx, condition)`, `DispatchUnless(ctx, condition)`, `DispatchSyncIf(ctx, condition)` and `DispatchSyncUnless(ctx, condition)` conditionally send a webhook.
 
 ## Change the HTTP verb and headers
 
@@ -36,9 +36,9 @@ func sendUpdate(ctx context.Context) (queue.JobID, error) {
 }
 ```
 
-Headers are case-insensitive. `Header` replaces a value while retaining other defaults. Assign `o.Headers` for multiple values or a complete replacement. Laravel HTTP global hooks and default headers apply. Explicit webhook headers override matching global headers. Middleware that changes signed bytes must update the signature.
+Add default headers through `cfg.Headers`, or use `Header` for a single call. Laravel HTTP global hooks and default headers apply. Explicit webhook headers override matching global headers. Middleware that changes a signed body must also update its signature.
 
-For GET, give explicit `net/url.Values`. Repeated keys and nested bracket keys are supported without guessing how a Go struct should become a query:
+For GET requests, pass query parameters as `net/url.Values`:
 
 ```go
 func sendQuery(ctx context.Context) error {
@@ -49,7 +49,7 @@ func sendQuery(ctx context.Context) error {
 }
 ```
 
-GET requests send query parameters and sign the JSON representation of `Payload`, not an empty body. `Query` sets the payload to its values by default, whose JSON values are string arrays. Call `Payload` afterwards when the receiver expects another representation. Raw GET calls are rejected. Existing URL query parameters are retained.
+GET requests send query parameters and sign the JSON representation of `Payload`, not an empty body. `Query` uses its string-slice values as the payload by default. Call `Payload` afterwards when the receiver expects another representation. Raw GET calls are not supported.
 
 ## Send a raw body
 
@@ -64,7 +64,7 @@ func sendXML(ctx context.Context) error {
 }
 ```
 
-Raw bodies are not JSON-encoded. Result events identify them with `Delivery.Raw`. `Delivery.Payload` contains the original raw bytes or the original JSON snapshot. `Delivery.Body` holds the signed bytes, including custom body encoding.
+Event payloads contain byte slices for raw calls and JSON-encoded bytes for JSON calls.
 
 ## Delivery IDs
 
@@ -76,7 +76,7 @@ The default signer authenticates the body only, not the ID or other headers. A d
 
 ## Timestamps
 
-Set `o.UseTimestamp = true` to include a `Timestamp` header containing the Unix timestamp for the attempt. Rename it with `cfg.TimestampHeader`. Time comes from Laravel's application clock, including in workers and time-travel tests.
+Set `o.UseTimestamp = true` to include a `Timestamp` header containing the Unix timestamp for the attempt. Rename it with `cfg.TimestampHeader`.
 
 The default signer does not authenticate this header. For replay protection, put a timestamp in the signed payload and have the receiver validate its age.
 
