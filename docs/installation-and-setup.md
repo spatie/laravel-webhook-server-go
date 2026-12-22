@@ -3,12 +3,12 @@ title: Installation and setup
 weight: 2
 ---
 
-This version requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.4.0`.
+This version requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.5.0`.
 
 Install the module:
 
 ```sh
-go get github.com/spatie/laravel-webhook-server-go@v0.1.2
+go get github.com/spatie/laravel-webhook-server-go@v0.1.3
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
