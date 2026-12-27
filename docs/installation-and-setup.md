@@ -3,12 +3,16 @@ title: Installation and setup
 weight: 2
 ---
 
-This version requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.5.0`.
+## Upgrading to v0.1.4
+
+Upgrade Laravel Go to v0.7.0 with this package. Apply the [v0.6 and v0.7 migration steps](https://github.com/laravel/go-framework/blob/v0.7.0/docs/upgrade.md) in order. Check inferred table and resource parameter names, custom commands and jobs, and decimal comparisons before deploying.
+
+This version requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.7.0`.
 
 Install the module:
 
 ```sh
-go get github.com/spatie/laravel-webhook-server-go@v0.1.3
+go get github.com/spatie/laravel-webhook-server-go@v0.1.4
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
